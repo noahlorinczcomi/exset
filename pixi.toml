@@ -7,6 +7,8 @@ version = "0.1.0"
 
 [tasks]
 simulate = "python src/exset/data/simulate.py"
+document = "Rscript src/exset/generating_functions.R && tectonic docs/theory.tex"
+
 
 [dependencies]
 python = ">=3.14.6,<3.15"
