@@ -1,0 +1,160 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{authblk}
+
+\title{Exact set-based hypothesis testing of correlated normal statistics using a distributional equivalence in a high-dimensional space}
+\author[]{Noah Lorincz-Comi, PhD}
+\affil[]{\texttt{lorincn at ccf.org}}
+\date{03/10/2025}
+
+\newcommand{\R}{\mathbf{R}}
+\newcommand{\Z}{\mathbf{Z}}
+\newcommand{\bO}{\boldsymbol{0}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Gene-based association test statistics based on the sum of chi-square statistics from surrounding SNPs in linkage disequilibrium (LD) have no known null distribution. As a result, researchers test gene-based null hypotheses using simulation and permutation approaches which have limited theoretical support. We present an exact test of the gene-based null hypothesis which does not require specifying the exact null distribution of the gene-based association test statistic. This test is based on a known distributional equivalence between the gene-based test statistic and a weighted sum of independent chi-square statistics. We leverage the joint distribution of the latter quantity to define a critical region which leads to exactly controlled Type I error in gene-based association testing.
+\end{abstract}
+
+\section{Gene-based association testing}
+
+Individual SNP effect sizes are generally weak such that detecting their association with a phenotype using genome-wide association studies (GWAS) may be unlikely in most cases. Researchers have therefore considered leveraging information across multiple SNPs in and around the body of a gene to aggregate effect sizes and have a more powerful test. We refer to this type of test as a ``gene-based association test,'' which may be more powerful than standard SNP-based tests because of the reduced multiple testing burden when applied genome-wide, and because multiple SNPs with weak effects can still lead to a powerful gene-based association test. The most common statistic to test the gene-based null hypothesis, which in words is typically that no SNP in the gene-specific set is associated with the phenotype, is the sum of SNP-specific chi-square statistics. These chi-square statistics are the squared $Z$-statistics from the regression of the outcome phenotype on the genotypes of each SNP, generally from models fitted separately for each SNP. We introduce this statistic for a single gene in the following.
+
+Let $x_{ij}$ represent the standardized dosage-coded genotype of the $j$th SNP for the $i$th person in a GWAS, and $y_i$ represent the value of the unit-variance outcome phenotype, assumed for simplicity for now to be continuous and that $E(x_{ij}) = 0$ and $\mathrm{Var}(x_{ij}) = 1$. Let $S = \{j : \text{SNP } j \text{ in vicinity of gene}\}$ be the set of $p$ SNPs in the vicinity of the selected gene, generally chosen such that the distance between the SNP and the transcription start site (TSS) of the gene is less than 50 kb. The GWAS-estimated effect of $x_{ij}$ on $y_i$ from $n$ independent subjects is
+\[
+\hat\beta_j = n^{-1}\sum_i x_{ij} y_i,
+\]
+with estimated standard error approximately $n^{-1/2}$. Since each SNP is tested separately, the correlation between $\hat\beta_j$ and $\hat\beta_k$ is approximately $r_{jk}$, the LD correlation between the $j$th and $k$th SNPs. Let $\R = (r_{jk})$ represent the LD matrix for SNPs in $S$, with positive eigenvalues $\lambda_1 \ge \lambda_2 \ge \cdots \ge \lambda_p$. The statistic
+\[
+Z_j = n^{1/2}\hat\beta_j
+\]
+can be used to test $H_{0j}: \beta_j = 0$ vs. $H_{1j}: \beta_j \ne 0$, and the standard gene-based test statistic is
+\[
+T = \sum_{j} Z_j^2,
+\]
+which is used to test $H_0 : \bigcap_j \beta_j = 0$ vs. $H_1 : \bigcup_j \beta_j \ne 0$. The challenge is that the distribution of $T$ under $H_0$, which we will denote for simplicity as $F(T)$, does not have a closed-form expression. Researchers have generally resorted to permutation or simulation to approximate $F(T)$, but recently Lorincz-Comi et al.\ (2025a) proposed to approximate $F(T)$ with $\Gamma(\kappa, \theta)$, where
+\[
+\kappa = \frac{p^2}{2\,\mathrm{trace}(\R^2)}, \qquad \theta = \frac{2\,\mathrm{trace}(\R^2)}{p},
+\]
+using the shape--scale parameterization. This parameterization is accomplished by matching the first two moments of $T$ to those of a Gamma distribution. In the next section, we will show that $F(\cdot)$ is explicitly not equivalent to $\Gamma(\kappa,\theta)$, and that no Gamma distribution can exactly match $F(\cdot)$.
+
+\section{Approximation by a moment-matched Gamma distribution}
+
+We begin by noting that $\Z = (Z_j)$ has distribution $N(\bO, \R)$ under $H_0$, and that
+\[
+T = \Z^\top \Z = \sum_{j=1}^p Z_j^2
+\]
+has the same distribution as
+\[
+S = \sum_{j=1}^p \lambda_j \chi_j,
+\]
+where $\chi_j \overset{iid}{\sim} \chi^2(1)$ and $\lambda_j$ is the $j$th eigenvalue of the LD matrix $\R$. This property states that the gene-based test statistic $T = \Z^\top\Z$ is distributionally equivalent to a weighted sum of independent 1-df chi-square statistics whose weights are the eigenvalues of the LD matrix to which the SNPs in $S$ correspond.
+
+In this section we show that the cumulant function of $T$ is not that of the distribution $\Gamma(\kappa,\theta)$, suggesting that the Gamma distribution is not the exact distribution of $T$. If $X \sim \Gamma(\kappa,\theta)$, then the cumulant function of $X$ is
+\[
+K_\Gamma(t) = -\kappa \log(1 - \theta t), \qquad t < 1/\theta.
+\]
+Similarly, if $\chi_j \sim \chi^2(1)$, the cumulant function of $S = \sum_j \lambda_j \chi_j$ is
+\[
+K_S(t) = -\tfrac{1}{2}\sum_{j=1}^p \log(1 - 2\lambda_j t), \qquad t < \frac{1}{2\lambda_1}.
+\]
+That is, $K_S(t)$ is the cumulant function of the true distribution of $T$ under $H_0$, $F(\cdot)$, and $K_\Gamma(t)$ is the cumulant function of the approximation of $F(\cdot)$ by $\Gamma(\kappa,\theta)$. We now show that the first two moments of $\Gamma(\kappa,\theta)$ match those of $F(\cdot)$, but that the third- and fourth-order moments do not. The first two moments of $\Gamma(\kappa,\theta)$ are matched to those of $F(\cdot)$ by the parameterization using $(\kappa,\theta)$, so we omit them in the following.
+
+Define $c(m) := \sum_{j=1}^p \lambda_j^m = \mathrm{trace}(\R^m)$. By differentiating each cumulant function, we find for skewness that
+\[
+\kappa_S(3) := K_S'''(0) = 8\sum_{j=1}^p \lambda_j^3 = 8\,\mathrm{trace}(\R^3) := 8\,c(3),
+\]
+and
+\[
+\kappa_\Gamma(3) := K_\Gamma'''(0) = 2\kappa\theta^3 = \frac{8\,c(2)^2}{p}.
+\]
+For kurtosis, we find that
+\[
+\kappa_S(4) := K_S''''(0) = 48\sum_{j=1}^p \lambda_j^4 = 48\,\mathrm{trace}(\R^4) = 48\,c(4),
+\]
+and
+\[
+\kappa_\Gamma(4) := K_\Gamma''''(0) = 6\kappa\theta^4 = \frac{48\,c(2)^3}{p^2}.
+\]
+These results show that the Gamma approximation to $F(\cdot)$ is matched only up to the first two moments, but that higher-order moments -- including at least skewness and kurtosis -- do not match between $\Gamma(\kappa,\theta)$ and $F(\cdot)$. Since hypothesis testing of $H_0$ is generally done at a Type I error rate whose quantile lies in the tail of the null distribution, skewness and kurtosis may have non-negligible influence on the validity of the test.
+
+We now show that no Gamma distribution can be found such that its first four moments match those of $F(\cdot)$. For $X \sim \Gamma(\kappa,\theta)$, it is known that
+\[
+E(X) = \kappa\theta, \quad \mathrm{Var}(X) = \kappa\theta^2, \quad \mathrm{Skew}(X) = \frac{2}{\sqrt{\kappa}}, \quad \mathrm{Kurtosis}(X) = \frac{6}{\kappa}.
+\]
+If a Gamma distribution matching the first four moments of $F(\cdot)$ exists, then we should be able to find $\kappa$ such that the skewness and kurtosis of this distribution match those of $F(\cdot)$. It follows that we must find a $\kappa$ that simultaneously solves
+\[
+\frac{2}{\sqrt{\kappa}} \propto c(3) \qquad \text{and} \qquad \frac{6}{\kappa} \propto c(4).
+\]
+After some algebra, we see that no such $\kappa$ exists in general because $c(3)^2 c(4)^{-1} \ne \tfrac{1}{2}$ except in special cases. Even in the absence of correlation between SNPs in the gene-based association test, i.e., when $\R = \mathbf{I}$, $c(3)^2 c(4)^{-1} = p > \tfrac{1}{2}$ for $p>1$.
+
+\section{Exact test of the gene-based null hypothesis}
+
+It is often a target of statisticians to derive the null distribution of a statistic in order to find an exact test of the null hypothesis it tests. We show in this subsection that finding the exact null distribution of $T$ is not necessary to perform an exact test of $H_0$, because of the distributional equivalence between $T$ and $S$ defined above.
+
+Recall $T = \Z^\top\Z$ and $S = \sum_{j=1}^p \lambda_j \chi_j$ where $\chi_j \overset{iid}{\sim} \chi^2(1)$ and $\lambda_j$ is the $j$th eigenvalue of the LD matrix $\R$. To more easily demonstrate this test, we consider just two SNPs with LD matrix
+\[
+\R \coloneqq r_{12}\,\mathbf{J} + (1 - r_{12})\,\mathbf{I}
+\]
+such that $T = Z_1^2 + Z_2^2$ and $S = \lambda_1 \chi_1 + \lambda_2 \chi_2$. Since $T$ and $S$ are distributionally equivalent, $P(T > \tau \mid H_0) = P(S > \tau \mid H_0)$, and it remains to find $\tau$ such that $P(S > \tau \mid H_0) = \alpha$, our desired Type I error. We can rewrite this statement as
+\[
+P(S > \tau \mid H_0) = P(\lambda_1\chi_1 + \lambda_2\chi_2 > \tau \mid H_0) := P(X_1 + X_2 > \tau \mid H_0) = \alpha,
+\]
+where we used the transformation $X_j = \lambda_j \chi_j$ for $j=1,2$. If we can find $\tau$, we only need to compare $T$ to it to perform a controlled test at level $\alpha$. By the definition $P(X_1 + X_2 > \tau \mid H_0) = \alpha$, $\tau$ defines a null region in the joint space of $(X_1, X_2)$ that is a half-plane of probability mass $1-\alpha$ in $f_{X_1,X_2}(x_1,x_2)$. We therefore seek an integration of $f_{X_1,X_2}(x_1,x_2)$ over the joint space of $(X_1,X_2)$ to find $\tau$.
+
+First, let $F_\chi(x)$ represent the cumulative distribution function (CDF) of $\chi \sim \chi^2(1)$ and $f_\chi(x)$ be its PDF. We must begin by finding the joint distribution of $(X_1, X_2)$, which is
+\[
+f_{X_1,X_2}(x_1,x_2) = \frac{1}{\lambda_1 \lambda_2}\, f_\chi\!\left(\frac{x_1}{\lambda_1}\right) f_\chi\!\left(\frac{x_2}{\lambda_2}\right), \qquad 0 < x_1 < \infty,\ 0 < x_2 < \infty.
+\]
+
+The joint PDFs of $(X_1, X_2)$ for $r_{12} \in \{0.0, 0.5, 0.9\}$ are shown in Figure~1 below. This figure shows that increasing correlation between $X_1$ and $X_2$ leads to greater differences between $\lambda_1$ and $\lambda_2$, the eigenvalues of $\R$, which pull the probability mass of $f_{X_1,X_2}(x_1,x_2)$ towards their axes when they are large. We illustrate this property by finding the PDF of the angle $\xi$ of a random vector in the $(X_1,X_2)$ plane from the positive $X_1$ axis. It can be shown that
+\[
+f_\xi(\xi) = \sec^2(\xi)\sqrt{\frac{\tan(\xi)}{1 + \tan(\xi)\,\lambda^{-1}}}\, \cdot \frac{1}{\lambda},
+\]
+where $\lambda = \lambda_1/\lambda_2$. Figure~2 shows the distribution of $\xi$ under the three scenarios of $r_{12} \in \{0.0, 0.5, 0.9\}$ as before, and these results simply illustrate that a random vector in the space of $(X_1,X_2)$ is more likely to point in the direction of $X_1$ as $r_{12}$ moves from 0 towards 1. When $r_{12}=0$, a random vector in this space is equally likely to point towards $X_1$ as it is to point towards $X_2$.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{figure1_placeholder.pdf}
+\caption{Joint distribution of $(X_1,X_2)$ whose convolution produces $S,T$. [Placeholder for original three-panel 3D surface plot at $r_{12} \in \{0.0, 0.5, 0.9\}$.]}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{figure2_placeholder.pdf}
+\caption{Distribution of radian angle $\xi$ of a random vector in $(X_1,X_2)$ space. [Placeholder for original three-panel density plot (theoretical vs.\ simulated) at $r_{12} \in \{0.0, 0.5, 0.9\}$.]}
+\end{figure}
+
+We now turn our attention to finding $\tau$, which defines a half-plane in the two-dimensional space of $(X_1,X_2)$ that is the null region of our gene-based association test. An illustration of the $\tau$ we seek is shown in Figure~3 below. This display shows that the following integration can be used to solve for $\tau$:
+\[
+\int_0^{\tau} \int_0^{\tau - x_1} f_{X_1 X_2}(x_1,x_2)\, dx_2\, dx_1 = 1 - \alpha.
+\]
+This integration may be solved analytically, but in higher dimensions, i.e., when we are considering more than just two SNPs in a gene-based association test, the analytical integration may become intractable. As a result, we propose a Monte Carlo sampling scheme to solve the above integral. In the $p$-dimensional case, we first generate $K$ random observations from the joint distribution $f_{X_1,\dots,X_p}(x_1,\dots,x_p)$ to produce $K$ $p$-length vectors in the set $\mathcal{X} = \{\mathbf{x}_\ell^*\}$. We then define $\tau$ as the $(1-\alpha)$th empirical quantile of $\mathbf{1}^\top \mathbf{x}_\ell^*$ and use it to test the gene-based null hypothesis with the observed statistic $T$.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.55\textwidth]{figure3_placeholder.pdf}
+\caption{Null region of $T$ as the half-plane in $(X_1,X_2)$ space defined by $\tau$. [Placeholder for original triangular diagram showing the $(1-\alpha)$-mass half-plane bounded by the line from $(0,\tau)$ to $(\tau,0)$.]}
+\end{figure}
+
+\section{Simulation study}
+
+In this subsection we describe a simulation we performed to evaluate the exact gene-based null hypothesis test, which is derived from the integration over a $p$-simplex defined by $\tau$ in a general $(X_1,\dots,X_p)$ space. We generated 1 million independent random samples of $T$ by generating $\mathbf{z}_* \sim N(\bO, \R)$ multiple times and calculating $T_* = \mathbf{z}_*^\top \mathbf{z}_*$ each time. In this simulation, $\R$ had a first-order autoregressive correlation structure with the correlation between neighboring SNPs in the interval $[-0.9, 0.9]$ in steps of approximately 0.095, and the number of tested SNPs in the set $\{2, 50, 100\}$. We set the desired Type I error at 0.05 (5\%) and compared our achieved Type I error to this target. Our achieved Type I error was defined as the proportion of observations exceeding the simulation setting-specific true $\tau$ value, where $\tau$ was calculated as the value that solved the integral equality above using the described Monte Carlo approach.
+
+Figure~4 presents the results of Type I error and compares our estimated $\tau$ values to the true values, which in our simulation was the empirical 95\% quantile of the set of $T_*$ observations. These results suggest that the test based on the null region of $T$ constructed in the $(X_1,\dots,X_p)$ space controls Type I error and therefore could be used to test $H_0$ at a controlled level after observing $T$. These results also show that increasing absolute LD between tested SNPs increases the critical threshold $\tau$, as does, unsurprisingly, the number of tested SNPs.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{figure4_placeholder.pdf}
+\caption{Exact test Type I error simulation results. Left panel: achieved Type I error (target 0.05) vs.\ correlation between neighboring SNPs (AR1 structure), by number of SNPs tested ($2$, $50$, $100$). Right panel: $\tau$ (95\% critical value) vs.\ correlation between neighboring SNPs, by number of SNPs tested. [Placeholder for original two-panel plot.]}
+\end{figure}
+
+\end{document}

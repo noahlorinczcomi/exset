@@ -1,0 +1,10 @@
+
+parameters:
+  iterations:                       # Number of simulation replicates/iterations
+  set_size:                         # Size of the set of Z-statistics to simulate
+  statistic_mean:                   # Mean of the Z-statistics to simulate
+  corr_type:                        # "AR1" or "CS"; type of correlation structure to use
+  corr_rho:                         # Correlation parameter for use in the structured correlation matrix
+
+output:
+  file: "data/simulated_data/v0"    # path to simulated data (w/o extension; will be .csv)

@@ -1,0 +1,10 @@
+
+parameters:
+  iterations: 1000
+  set_size: 10
+  statistic_mean: 0.0
+  corr_type: "AR1"
+  corr_rho: 0.5
+
+output:
+  file: "data/simulated_data/type1_v0"
